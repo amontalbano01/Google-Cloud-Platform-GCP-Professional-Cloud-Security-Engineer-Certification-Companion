@@ -1,0 +1,864 @@
+{
+  "framework": "MITRE ATT&CK",
+  "version": "14.1",
+  "platforms": ["IaaS", "SaaS", "Containers", "Google Workspace"],
+  "source": "https://attack.mitre.org",
+  "techniques": {
+    "T1078": {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactic": "Initial Access / Defense Evasion / Persistence / Privilege Escalation",
+      "description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.",
+      "subtechniques": {
+        "T1078.001": "Default Accounts",
+        "T1078.003": "Local Accounts",
+        "T1078.004": "Cloud Accounts"
+      },
+      "gcp_context": "Compromising GCP user accounts, service accounts, or using default service accounts with overly broad permissions.",
+      "mitigations": [
+        "M1032 - Multi-factor Authentication",
+        "M1026 - Privileged Account Management",
+        "M1027 - Password Policies",
+        "M1036 - Account Use Policies"
+      ],
+      "detections": [
+        "Monitor IAM audit logs for anomalous login patterns",
+        "Alert on service account key usage from unexpected locations",
+        "Enable Login Activity reports in Cloud Identity"
+      ],
+      "severity": "HIGH",
+      "likelihood": "HIGH",
+      "gcp_services": ["cloud-iam", "compute-engine", "gke", "cloud-run", "cloud-functions"]
+    },
+    "T1098": {
+      "id": "T1098",
+      "name": "Account Manipulation",
+      "tactic": "Persistence / Privilege Escalation",
+      "description": "Adversaries may manipulate accounts to maintain access or escalate privileges.",
+      "subtechniques": {
+        "T1098.001": "Additional Cloud Credentials",
+        "T1098.003": "Additional Cloud Roles",
+        "T1098.004": "SSH Authorized Keys",
+        "T1098.006": "Additional Container Cluster Roles"
+      },
+      "gcp_context": "Adding new service account keys, granting additional IAM roles, or modifying RBAC in GKE to maintain persistent access.",
+      "mitigations": [
+        "M1032 - Multi-factor Authentication",
+        "M1026 - Privileged Account Management",
+        "M1018 - User Account Management"
+      ],
+      "detections": [
+        "Monitor for iam.serviceAccountKeys.create in audit logs",
+        "Alert on unexpected IAM binding changes (setIamPolicy)",
+        "Monitor GKE ClusterRoleBinding modifications"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-iam", "compute-engine", "gke"]
+    },
+    "T1190": {
+      "id": "T1190",
+      "name": "Exploit Public-Facing Application",
+      "tactic": "Initial Access",
+      "description": "Adversaries may attempt to exploit weaknesses in internet-facing applications to gain initial access.",
+      "subtechniques": {},
+      "gcp_context": "Exploiting web applications running on Compute Engine, GKE, or Cloud Run that are exposed to the internet.",
+      "mitigations": [
+        "M1048 - Application Isolation and Sandboxing",
+        "M1050 - Exploit Protection",
+        "M1030 - Network Segmentation",
+        "M1016 - Vulnerability Scanning"
+      ],
+      "detections": [
+        "Enable Cloud Armor WAF rules",
+        "Monitor Cloud Logging for application error spikes",
+        "Use Cloud IDS for network-based threat detection"
+      ],
+      "severity": "HIGH",
+      "likelihood": "HIGH",
+      "gcp_services": ["compute-engine", "gke", "cloud-run", "cloud-sql", "cloud-functions"]
+    },
+    "T1530": {
+      "id": "T1530",
+      "name": "Data from Cloud Storage Object",
+      "tactic": "Collection",
+      "description": "Adversaries may access data from improperly secured cloud storage objects.",
+      "subtechniques": {},
+      "gcp_context": "Accessing publicly exposed GCS buckets, or exfiltrating data using compromised service account credentials.",
+      "mitigations": [
+        "M1022 - Restrict File and Directory Permissions",
+        "M1018 - User Account Management",
+        "M1037 - Filter Network Traffic"
+      ],
+      "detections": [
+        "Enable Data Access audit logs for Cloud Storage",
+        "Alert on storage.objects.list and storage.objects.get from unexpected principals",
+        "Monitor for AllUsers or allAuthenticatedUsers ACL changes"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-storage", "bigquery", "cloud-sql"]
+    },
+    "T1537": {
+      "id": "T1537",
+      "name": "Transfer Data to Cloud Account",
+      "tactic": "Exfiltration",
+      "description": "Adversaries may exfiltrate data by transferring it to another cloud account they control.",
+      "subtechniques": {},
+      "gcp_context": "Using gsutil or Storage Transfer Service to copy GCS data to attacker-controlled bucket in another project/account.",
+      "mitigations": [
+        "M1037 - Filter Network Traffic",
+        "M1057 - Data Loss Prevention"
+      ],
+      "detections": [
+        "Monitor storage.objects.create in external projects",
+        "Enable VPC Service Controls to restrict cross-project data movement",
+        "Alert on Storage Transfer Service job creation by unexpected principals"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-storage", "bigquery", "compute-engine", "gke"]
+    },
+    "T1552": {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "description": "Adversaries may search compromised systems for unsecured credentials.",
+      "subtechniques": {
+        "T1552.001": "Credentials In Files",
+        "T1552.007": "Container API"
+      },
+      "gcp_context": "Finding service account JSON key files in source code, environment variables, container images, or accessing metadata server credentials.",
+      "mitigations": [
+        "M1027 - Password Policies",
+        "M1026 - Privileged Account Management",
+        "M1017 - User Training"
+      ],
+      "detections": [
+        "Use Secret Scanner in Cloud Source Repositories",
+        "Audit service account key usage",
+        "Monitor metadata server access from GCE instances",
+        "Enable DLP scanning on repos and storage"
+      ],
+      "severity": "HIGH",
+      "likelihood": "HIGH",
+      "gcp_services": ["cloud-iam", "compute-engine", "gke", "cloud-run", "cloud-functions", "secret-manager"]
+    },
+    "T1580": {
+      "id": "T1580",
+      "name": "Cloud Infrastructure Discovery",
+      "tactic": "Discovery",
+      "description": "Adversaries may attempt to discover infrastructure and resources available in a cloud environment.",
+      "subtechniques": {},
+      "gcp_context": "Using gcloud CLI or APIs to enumerate GCP resources including VMs, buckets, databases, IAM roles after initial compromise.",
+      "mitigations": [
+        "M1018 - User Account Management",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor for high-volume API calls: projects.list, instances.list, buckets.list",
+        "Alert on resource enumeration from new/unexpected service accounts",
+        "Enable Security Command Center for misconfiguration detection"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "HIGH",
+      "gcp_services": ["compute-engine", "cloud-storage", "cloud-iam", "gke", "bigquery", "vpc"]
+    },
+    "T1562": {
+      "id": "T1562",
+      "name": "Impair Defenses",
+      "tactic": "Defense Evasion",
+      "description": "Adversaries may maliciously modify components of a victim environment to hinder or disable defensive mechanisms.",
+      "subtechniques": {
+        "T1562.001": "Disable or Modify Tools",
+        "T1562.008": "Disable or Modify Cloud Logs"
+      },
+      "gcp_context": "Disabling Cloud Audit Logs, modifying log sinks, disabling Security Command Center findings, or modifying Cloud Armor rules.",
+      "mitigations": [
+        "M1047 - Audit",
+        "M1018 - User Account Management",
+        "M1022 - Restrict File and Directory Permissions"
+      ],
+      "detections": [
+        "Monitor logging.sinks.* modifications",
+        "Alert on audit log config changes via Cloud Monitoring",
+        "Use org-level log sinks that cannot be modified by project admins"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-logging", "cloud-iam", "gke", "compute-engine", "cloud-kms"]
+    },
+    "T1525": {
+      "id": "T1525",
+      "name": "Implant Internal Image",
+      "tactic": "Persistence",
+      "description": "Adversaries may implant cloud or container images with malicious code to establish persistence.",
+      "subtechniques": {},
+      "gcp_context": "Pushing backdoored container images to Artifact Registry or modifying GCE disk images to establish persistence.",
+      "mitigations": [
+        "M1045 - Code Signing",
+        "M1031 - Network Intrusion Prevention"
+      ],
+      "detections": [
+        "Enable Binary Authorization in GKE",
+        "Monitor Artifact Registry for unexpected image pushes",
+        "Use vulnerability scanning on all pushed images"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["artifact-registry", "gke", "cloud-run", "compute-engine"]
+    },
+    "T1610": {
+      "id": "T1610",
+      "name": "Deploy Container",
+      "tactic": "Defense Evasion / Execution",
+      "description": "Adversaries may deploy a container to execute malicious code within a target environment.",
+      "subtechniques": {},
+      "gcp_context": "Deploying unauthorized containers to GKE or Cloud Run to execute malicious workloads within the environment.",
+      "mitigations": [
+        "M1035 - Limit Access to Resource Over Network",
+        "M1026 - Privileged Account Management",
+        "M1045 - Code Signing"
+      ],
+      "detections": [
+        "Enable Binary Authorization admission controller",
+        "Monitor GKE deployment events for unexpected namespaces",
+        "Alert on new Cloud Run service deployments"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["gke", "cloud-run", "artifact-registry"]
+    },
+    "T1611": {
+      "id": "T1611",
+      "name": "Escape to Host",
+      "tactic": "Privilege Escalation",
+      "description": "Adversaries may break out of a container to gain access to the underlying host.",
+      "subtechniques": {},
+      "gcp_context": "Exploiting privileged containers or kernel vulnerabilities to escape GKE pods and access underlying GCE nodes.",
+      "mitigations": [
+        "M1048 - Application Isolation and Sandboxing",
+        "M1026 - Privileged Account Management",
+        "M1038 - Execution Prevention"
+      ],
+      "detections": [
+        "Enable GKE Sandbox (gVisor) for untrusted workloads",
+        "Monitor for privileged container creation",
+        "Alert on hostPath volume mounts in pods"
+      ],
+      "severity": "CRITICAL",
+      "likelihood": "LOW",
+      "gcp_services": ["gke"]
+    },
+    "T1613": {
+      "id": "T1613",
+      "name": "Container and Resource Discovery",
+      "tactic": "Discovery",
+      "description": "Adversaries may attempt to discover containers and other resources available in a cloud environment.",
+      "subtechniques": {},
+      "gcp_context": "Enumerating GKE workloads, namespaces, secrets, and config maps after compromising a pod or gaining cluster access.",
+      "mitigations": [
+        "M1035 - Limit Access to Resource Over Network",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor kubectl audit logs for enumeration commands",
+        "Alert on Kubernetes API server access from pods",
+        "Enable GKE audit logging"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["gke"]
+    },
+    "T1619": {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "description": "Adversaries may enumerate objects in cloud storage infrastructure.",
+      "subtechniques": {},
+      "gcp_context": "Listing and enumerating GCS bucket contents to identify sensitive data targets.",
+      "mitigations": [
+        "M1022 - Restrict File and Directory Permissions",
+        "M1018 - User Account Management"
+      ],
+      "detections": [
+        "Monitor storage.objects.list in audit logs",
+        "Alert on enumeration from service accounts outside expected patterns",
+        "Enable Uniform Bucket-Level Access"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-storage", "bigquery"]
+    },
+    "T1485": {
+      "id": "T1485",
+      "name": "Data Destruction",
+      "tactic": "Impact",
+      "description": "Adversaries may destroy data and files on specific systems or in large numbers to interrupt availability.",
+      "subtechniques": {},
+      "gcp_context": "Deleting GCS objects, dropping BigQuery datasets, deleting GCE instances or disks, or disabling KMS keys.",
+      "mitigations": [
+        "M1053 - Data Backup",
+        "M1022 - Restrict File and Directory Permissions"
+      ],
+      "detections": [
+        "Alert on storage.buckets.delete or storage.objects.delete in bulk",
+        "Monitor for bigquery.datasets.delete",
+        "Enable Soft Delete and Object Versioning on GCS",
+        "Monitor KMS key destruction requests"
+      ],
+      "severity": "CRITICAL",
+      "likelihood": "LOW",
+      "gcp_services": ["cloud-storage", "bigquery", "cloud-sql", "cloud-kms", "compute-engine"]
+    },
+    "T1490": {
+      "id": "T1490",
+      "name": "Inhibit System Recovery",
+      "tactic": "Impact",
+      "description": "Adversaries may delete or remove built-in operating system data and turn off services that aid in the recovery of a compromised machine.",
+      "subtechniques": {},
+      "gcp_context": "Disabling backups, deleting snapshots, destroying KMS keys used for disk encryption, or disabling Cloud SQL automated backups.",
+      "mitigations": [
+        "M1053 - Data Backup",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor for snapshot deletion events",
+        "Alert on backup configuration changes",
+        "Monitor KMS key version destruction"
+      ],
+      "severity": "CRITICAL",
+      "likelihood": "LOW",
+      "gcp_services": ["compute-engine", "cloud-sql", "cloud-kms"]
+    },
+    "T1496": {
+      "id": "T1496",
+      "name": "Resource Hijacking",
+      "tactic": "Impact",
+      "description": "Adversaries may leverage the resources of co-opted systems to complete resource-intensive tasks such as cryptocurrency mining.",
+      "subtechniques": {},
+      "gcp_context": "Using compromised GCP credentials to spin up large VM instances for cryptomining, or hijacking existing compute resources.",
+      "mitigations": [
+        "M1018 - User Account Management",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor for unexpected large instance creation",
+        "Set billing alerts and quotas",
+        "Enable Security Command Center premium for crypto mining detection",
+        "Alert on compute.instances.insert in unexpected regions"
+      ],
+      "severity": "HIGH",
+      "likelihood": "HIGH",
+      "gcp_services": ["compute-engine", "gke"]
+    },
+    "T1528": {
+      "id": "T1528",
+      "name": "Steal Application Access Token",
+      "tactic": "Credential Access",
+      "description": "Adversaries may steal application access tokens to acquire access scopes that may contain sensitive information or escalate privileges.",
+      "subtechniques": {},
+      "gcp_context": "Stealing OAuth tokens or access tokens from GCP metadata server, application code, or intercepting token refresh flows.",
+      "mitigations": [
+        "M1021 - Restrict Web-Based Content",
+        "M1047 - Audit"
+      ],
+      "detections": [
+        "Monitor metadata server access logs",
+        "Alert on access token usage from unexpected IPs",
+        "Enable Token Constraint policies"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-iam", "compute-engine", "cloud-run", "cloud-functions"]
+    },
+    "T1548": {
+      "id": "T1548",
+      "name": "Abuse Elevation Control Mechanism",
+      "tactic": "Privilege Escalation / Defense Evasion",
+      "description": "Adversaries may circumvent mechanisms designed to control elevated privileges.",
+      "subtechniques": {
+        "T1548.005": "Temporary Elevated Cloud Access"
+      },
+      "gcp_context": "Exploiting IAM role bindings, impersonating service accounts, or using iam.serviceAccounts.actAs to escalate privileges.",
+      "mitigations": [
+        "M1026 - Privileged Account Management",
+        "M1018 - User Account Management"
+      ],
+      "detections": [
+        "Monitor for iam.serviceAccounts.actAs usage",
+        "Alert on unexpected service account impersonation",
+        "Review and audit IAM privilege escalation paths regularly"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-iam", "compute-engine", "gke"]
+    },
+    "T1040": {
+      "id": "T1040",
+      "name": "Network Sniffing",
+      "tactic": "Credential Access / Discovery",
+      "description": "Adversaries may sniff network traffic to capture information about an environment.",
+      "subtechniques": {},
+      "gcp_context": "Using packet capture on GCE instances or leveraging GCP Packet Mirroring to intercept traffic.",
+      "mitigations": [
+        "M1041 - Encrypt Sensitive Information",
+        "M1032 - Multi-factor Authentication"
+      ],
+      "detections": [
+        "Monitor for Packet Mirroring policy creation by unexpected principals",
+        "Alert on tcpdump or equivalent tool execution",
+        "Use VPC Flow Logs to detect anomalous traffic patterns"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "LOW",
+      "gcp_services": ["vpc", "compute-engine"]
+    },
+    "T1557": {
+      "id": "T1557",
+      "name": "Adversary-in-the-Middle",
+      "tactic": "Credential Access / Collection",
+      "description": "Adversaries may attempt to position themselves between two or more networked devices to support follow-on behaviors.",
+      "subtechniques": {},
+      "gcp_context": "BGP hijacking via Cloud Interconnect, DNS spoofing, or ARP poisoning within a shared VPC environment.",
+      "mitigations": [
+        "M1041 - Encrypt Sensitive Information",
+        "M1035 - Limit Access to Resource Over Network"
+      ],
+      "detections": [
+        "Enable Cloud DNS DNSSEC",
+        "Monitor BGP route changes on Cloud Interconnect",
+        "Use VPC Flow Logs for anomaly detection"
+      ],
+      "severity": "HIGH",
+      "likelihood": "LOW",
+      "gcp_services": ["vpc"]
+    },
+    "T1195": {
+      "id": "T1195",
+      "name": "Supply Chain Compromise",
+      "tactic": "Initial Access",
+      "description": "Adversaries may manipulate products or delivery mechanisms before the consumer receives them.",
+      "subtechniques": {
+        "T1195.002": "Compromise Software Supply Chain"
+      },
+      "gcp_context": "Injecting malicious code into container images, npm/pip packages, or Cloud Build pipelines used in CI/CD.",
+      "mitigations": [
+        "M1051 - Update Software",
+        "M1016 - Vulnerability Scanning",
+        "M1045 - Code Signing"
+      ],
+      "detections": [
+        "Enable Artifact Analysis for container scanning",
+        "Use SLSA framework for supply chain integrity",
+        "Monitor Cloud Build logs for unexpected build steps"
+      ],
+      "severity": "CRITICAL",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["artifact-registry", "gke", "cloud-run"]
+    },
+    "T1087": {
+      "id": "T1087",
+      "name": "Account Discovery",
+      "tactic": "Discovery",
+      "description": "Adversaries may attempt to get a listing of valid accounts.",
+      "subtechniques": {
+        "T1087.004": "Cloud Account"
+      },
+      "gcp_context": "Enumerating GCP IAM users, service accounts, and groups to understand the identity landscape.",
+      "mitigations": [
+        "M1018 - User Account Management",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor for iam.serviceAccounts.list and iam.users.list API calls",
+        "Alert on bulk identity enumeration from new principals",
+        "Use Cloud Identity activity reports"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "HIGH",
+      "gcp_services": ["cloud-iam"]
+    },
+    "T1136": {
+      "id": "T1136",
+      "name": "Create Account",
+      "tactic": "Persistence",
+      "description": "Adversaries may create an account to maintain access to victim systems.",
+      "subtechniques": {
+        "T1136.003": "Cloud Account"
+      },
+      "gcp_context": "Creating new service accounts or GCP user accounts for backdoor persistence.",
+      "mitigations": [
+        "M1030 - Network Segmentation",
+        "M1028 - Operating System Configuration"
+      ],
+      "detections": [
+        "Monitor for iam.serviceAccounts.create",
+        "Alert on creation of service accounts with Editor or Owner bindings",
+        "Monitor Cloud Identity admin activity logs"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-iam"]
+    },
+    "T1578": {
+      "id": "T1578",
+      "name": "Modify Cloud Compute Infrastructure",
+      "tactic": "Defense Evasion",
+      "description": "Adversaries may attempt to modify a cloud instance and then revert back to its original settings after malicious actions.",
+      "subtechniques": {
+        "T1578.001": "Create Snapshot",
+        "T1578.002": "Create Cloud Instance",
+        "T1578.003": "Delete Cloud Instance",
+        "T1578.004": "Revert Cloud Instance"
+      },
+      "gcp_context": "Creating unauthorized GCE snapshots for data exfiltration, spinning up instances in different regions, or modifying KMS key configurations.",
+      "mitigations": [
+        "M1047 - Audit",
+        "M1018 - User Account Management"
+      ],
+      "detections": [
+        "Monitor for compute.disks.createSnapshot by unexpected principals",
+        "Alert on instance creation in new regions",
+        "Enable org-level resource change notifications"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["compute-engine", "cloud-kms"]
+    },
+    "T1070": {
+      "id": "T1070",
+      "name": "Indicator Removal",
+      "tactic": "Defense Evasion",
+      "description": "Adversaries may delete or modify artifacts generated within systems to remove evidence.",
+      "subtechniques": {
+        "T1070.002": "Clear Linux or Mac System Logs",
+        "T1070.009": "Clear Persistence"
+      },
+      "gcp_context": "Deleting Cloud Logging log buckets, modifying log exclusions, or clearing audit trails to cover tracks.",
+      "mitigations": [
+        "M1022 - Restrict File and Directory Permissions",
+        "M1047 - Audit"
+      ],
+      "detections": [
+        "Use org-level log sinks to immutable destinations",
+        "Enable log bucket lock for audit logs",
+        "Alert on logging configuration modifications"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["cloud-logging"]
+    },
+    "T1559": {
+      "id": "T1559",
+      "name": "Inter-Process Communication",
+      "tactic": "Execution",
+      "description": "Adversaries may abuse inter-process communication mechanisms to execute malicious code.",
+      "subtechniques": {},
+      "gcp_context": "Exploiting Pub/Sub event triggers to execute malicious Cloud Functions or trigger unintended workflows.",
+      "mitigations": [
+        "M1026 - Privileged Account Management",
+        "M1022 - Restrict File and Directory Permissions"
+      ],
+      "detections": [
+        "Monitor Pub/Sub topic subscriptions for unexpected consumers",
+        "Alert on Cloud Functions trigger modifications"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "LOW",
+      "gcp_services": ["cloud-functions", "cloud-run"]
+    },
+    "T1546": {
+      "id": "T1546",
+      "name": "Event Triggered Execution",
+      "tactic": "Privilege Escalation / Persistence",
+      "description": "Adversaries may establish persistence using system mechanisms that trigger execution based on specific events.",
+      "subtechniques": {},
+      "gcp_context": "Creating malicious Pub/Sub triggered Cloud Functions or Cloud Workflows that execute on storage events or IAM changes.",
+      "mitigations": [
+        "M1022 - Restrict File and Directory Permissions",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor Cloud Functions and Cloud Run deployments",
+        "Alert on new Pub/Sub subscriptions on sensitive topics",
+        "Review Eventarc trigger configurations"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "LOW",
+      "gcp_services": ["cloud-functions", "cloud-run"]
+    },
+    "T1609": {
+      "id": "T1609",
+      "name": "Container Administration Command",
+      "tactic": "Execution",
+      "description": "Adversaries may abuse a container administration service to execute commands within a container.",
+      "subtechniques": {},
+      "gcp_context": "Using kubectl exec or GKE API to execute commands inside running pods.",
+      "mitigations": [
+        "M1035 - Limit Access to Resource Over Network",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Enable GKE audit logging for pods/exec events",
+        "Alert on kubectl exec from unexpected users",
+        "Use PodSecurity policies to restrict privileged access"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["gke"]
+    },
+    "T1600": {
+      "id": "T1600",
+      "name": "Weaken Encryption",
+      "tactic": "Defense Evasion",
+      "description": "Adversaries may compromise a network device's encryption capability to bypass encryption.",
+      "subtechniques": {},
+      "gcp_context": "Destroying or disabling Cloud KMS encryption keys, changing key rotation policies, or downgrading TLS configurations.",
+      "mitigations": [
+        "M1041 - Encrypt Sensitive Information",
+        "M1026 - Privileged Account Management"
+      ],
+      "detections": [
+        "Monitor KMS key state changes",
+        "Alert on key rotation policy modifications",
+        "Enable HSM-backed key usage"
+      ],
+      "severity": "HIGH",
+      "likelihood": "LOW",
+      "gcp_services": ["cloud-kms"]
+    },
+    "T1048": {
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactic": "Exfiltration",
+      "description": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing C2 channel.",
+      "subtechniques": {
+        "T1048.002": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol"
+      },
+      "gcp_context": "Using DNS tunneling, ICMP, or HTTPS to exfiltrate data from GCP networks to external destinations.",
+      "mitigations": [
+        "M1031 - Network Intrusion Prevention",
+        "M1037 - Filter Network Traffic",
+        "M1057 - Data Loss Prevention"
+      ],
+      "detections": [
+        "Enable Cloud DNS query logging",
+        "Monitor VPC Flow Logs for unusual egress patterns",
+        "Use Cloud IDS for protocol anomaly detection"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["vpc", "compute-engine", "gke"]
+    },
+    "T1059": {
+      "id": "T1059",
+      "name": "Command and Scripting Interpreter",
+      "tactic": "Execution",
+      "description": "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries.",
+      "subtechniques": {
+        "T1059.004": "Unix Shell"
+      },
+      "gcp_context": "Executing malicious shell scripts via SSH on GCE instances, or injecting commands through startup scripts.",
+      "mitigations": [
+        "M1038 - Execution Prevention",
+        "M1042 - Disable or Remove Feature or Program"
+      ],
+      "detections": [
+        "Enable OS Login audit logging",
+        "Monitor for unusual startup/shutdown scripts via metadata",
+        "Use EDR solutions on GCE instances"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["compute-engine"]
+    },
+    "T1021": {
+      "id": "T1021",
+      "name": "Remote Services",
+      "tactic": "Lateral Movement",
+      "description": "Adversaries may use valid accounts to log into a service specifically designed to accept remote connections.",
+      "subtechniques": {
+        "T1021.004": "SSH"
+      },
+      "gcp_context": "Using SSH to access GCE instances, or using IAP (Identity-Aware Proxy) tunnel for lateral movement.",
+      "mitigations": [
+        "M1042 - Disable or Remove Feature or Program",
+        "M1032 - Multi-factor Authentication",
+        "M1035 - Limit Access to Resource Over Network"
+      ],
+      "detections": [
+        "Use OS Login with 2FA instead of SSH keys",
+        "Enable IAP TCP forwarding with Conditions",
+        "Monitor SSH access via serial port logs"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["compute-engine", "vpc"]
+    },
+    "T1565": {
+      "id": "T1565",
+      "name": "Data Manipulation",
+      "tactic": "Impact",
+      "description": "Adversaries may insert, delete, or manipulate data at rest or in transit.",
+      "subtechniques": {
+        "T1565.001": "Stored Data Manipulation"
+      },
+      "gcp_context": "Modifying data in GCS buckets, BigQuery tables, or Cloud SQL databases to disrupt integrity.",
+      "mitigations": [
+        "M1041 - Encrypt Sensitive Information",
+        "M1029 - Remote Data Storage"
+      ],
+      "detections": [
+        "Enable object versioning and retention policies",
+        "Monitor for unexpected data modification events",
+        "Use BigQuery authorized views with read-only access"
+      ],
+      "severity": "HIGH",
+      "likelihood": "LOW",
+      "gcp_services": ["cloud-storage", "bigquery", "cloud-sql"]
+    },
+    "T1090": {
+      "id": "T1090",
+      "name": "Proxy",
+      "tactic": "Command and Control",
+      "description": "Adversaries may use a connection proxy to direct network traffic between systems or act as an intermediary.",
+      "subtechniques": {},
+      "gcp_context": "Using compromised GCE instances or Cloud NAT as a proxy to route C2 traffic through legitimate GCP IP ranges.",
+      "mitigations": [
+        "M1037 - Filter Network Traffic",
+        "M1031 - Network Intrusion Prevention"
+      ],
+      "detections": [
+        "Monitor VPC Flow Logs for unusual outbound connection patterns",
+        "Enable Cloud IDS",
+        "Alert on unexpected Cloud NAT configuration changes"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["vpc", "compute-engine"]
+    },
+    "T1219": {
+      "id": "T1219",
+      "name": "Remote Access Software",
+      "tactic": "Command and Control",
+      "description": "Adversaries may use legitimate or adversary-controlled remote access tools to control compromised systems.",
+      "subtechniques": {},
+      "gcp_context": "Installing remote access tools on GCE instances or using GCP's built-in IAP for remote access persistence.",
+      "mitigations": [
+        "M1037 - Filter Network Traffic",
+        "M1042 - Disable or Remove Feature or Program"
+      ],
+      "detections": [
+        "Monitor for unauthorized software installation via OS Config",
+        "Alert on unexpected outbound connections to remote access ports",
+        "Use Cloud Armor to block known RAT C2 IPs"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["compute-engine", "vpc"]
+    },
+    "T1555": {
+      "id": "T1555",
+      "name": "Credentials from Password Stores",
+      "tactic": "Credential Access",
+      "description": "Adversaries may search for common password storage locations to obtain user credentials.",
+      "subtechniques": {},
+      "gcp_context": "Accessing Secret Manager secrets, Berglas-encrypted secrets, or credentials stored in environment variables.",
+      "mitigations": [
+        "M1026 - Privileged Account Management",
+        "M1027 - Password Policies"
+      ],
+      "detections": [
+        "Monitor for secretmanager.versions.access by unexpected principals",
+        "Alert on bulk secret access patterns",
+        "Enable Secret Manager access audit logs"
+      ],
+      "severity": "HIGH",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["secret-manager", "cloud-run", "cloud-functions"]
+    },
+    "T1571": {
+      "id": "T1571",
+      "name": "Non-Standard Port",
+      "tactic": "Command and Control",
+      "description": "Adversaries may communicate using a protocol and port pairing that are typically not associated with that protocol.",
+      "subtechniques": {},
+      "gcp_context": "Using uncommon ports through firewall rule gaps in GCP VPC to communicate with C2 servers.",
+      "mitigations": [
+        "M1031 - Network Intrusion Prevention",
+        "M1037 - Filter Network Traffic"
+      ],
+      "detections": [
+        "Review and restrict firewall rules to least-privilege",
+        "Enable Cloud IDS for protocol anomaly detection",
+        "Use hierarchical firewall policies at org level"
+      ],
+      "severity": "MEDIUM",
+      "likelihood": "MEDIUM",
+      "gcp_services": ["vpc"]
+    }
+  },
+  "tactics": {
+    "initial-access": {
+      "id": "TA0001",
+      "name": "Initial Access",
+      "description": "Techniques used to gain an initial foothold in GCP"
+    },
+    "execution": {
+      "id": "TA0002",
+      "name": "Execution",
+      "description": "Techniques resulting in adversary-controlled code running in GCP"
+    },
+    "persistence": {
+      "id": "TA0003",
+      "name": "Persistence",
+      "description": "Techniques to maintain access to GCP resources"
+    },
+    "privilege-escalation": {
+      "id": "TA0004",
+      "name": "Privilege Escalation",
+      "description": "Techniques to gain higher-level permissions in GCP"
+    },
+    "defense-evasion": {
+      "id": "TA0005",
+      "name": "Defense Evasion",
+      "description": "Techniques to avoid detection in GCP"
+    },
+    "credential-access": {
+      "id": "TA0006",
+      "name": "Credential Access",
+      "description": "Techniques to steal GCP credentials"
+    },
+    "discovery": {
+      "id": "TA0007",
+      "name": "Discovery",
+      "description": "Techniques to enumerate GCP resources"
+    },
+    "lateral-movement": {
+      "id": "TA0008",
+      "name": "Lateral Movement",
+      "description": "Techniques to move through the GCP environment"
+    },
+    "collection": {
+      "id": "TA0009",
+      "name": "Collection",
+      "description": "Techniques to gather data in GCP"
+    },
+    "command-and-control": {
+      "id": "TA0011",
+      "name": "Command and Control",
+      "description": "Techniques for C2 communication through GCP"
+    },
+    "exfiltration": {
+      "id": "TA0010",
+      "name": "Exfiltration",
+      "description": "Techniques to steal data from GCP"
+    },
+    "impact": {
+      "id": "TA0040",
+      "name": "Impact",
+      "description": "Techniques to disrupt GCP operations or destroy data"
+    }
+  }
+}

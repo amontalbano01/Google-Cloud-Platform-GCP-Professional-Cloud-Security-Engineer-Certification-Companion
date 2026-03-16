@@ -1,0 +1,541 @@
+{
+  "framework": "NIST SP 800-53",
+  "version": "Rev 5",
+  "source": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+  "supplemental_frameworks": {
+    "csf": {
+      "name": "NIST Cybersecurity Framework",
+      "version": "2.0",
+      "functions": ["GOVERN", "IDENTIFY", "PROTECT", "DETECT", "RESPOND", "RECOVER"]
+    },
+    "rmf": {
+      "name": "NIST Risk Management Framework",
+      "version": "2.0",
+      "steps": ["Prepare", "Categorize", "Select", "Implement", "Assess", "Authorize", "Monitor"]
+    }
+  },
+  "control_families": {
+    "AC": {
+      "name": "Access Control",
+      "controls": {
+        "AC-1": {
+          "name": "Policy and Procedures",
+          "description": "Develop, document, and disseminate access control policy and procedures.",
+          "gcp_implementation": "Define IAM policies at organization, folder, and project level. Document least-privilege role assignments.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1098", "T1548"],
+          "csf_function": "GOVERN",
+          "priority": "P1"
+        },
+        "AC-2": {
+          "name": "Account Management",
+          "description": "Manage information system accounts including establishment, activation, modification, review, disabling, and removal.",
+          "gcp_implementation": "Use Cloud Identity for lifecycle management. Implement automated service account key rotation. Remove unused service accounts.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1098", "T1136", "T1087"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-3": {
+          "name": "Access Enforcement",
+          "description": "Enforce approved authorizations for logical access to information and system resources.",
+          "gcp_implementation": "Enforce IAM bindings with Deny Policies. Use VPC Service Controls for API-level access enforcement. Implement Org Policy constraints.",
+          "gcp_services": ["cloud-iam", "vpc", "cloud-storage", "bigquery"],
+          "attack_mitigations": ["T1078", "T1530", "T1548"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-4": {
+          "name": "Information Flow Enforcement",
+          "description": "Enforce approved authorizations for controlling the flow of information within the system.",
+          "gcp_implementation": "Implement VPC Service Controls perimeters. Use hierarchical firewall policies. Configure Private Google Access.",
+          "gcp_services": ["vpc", "cloud-iam"],
+          "attack_mitigations": ["T1537", "T1048", "T1557"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-5": {
+          "name": "Separation of Duties",
+          "description": "Separate duties of individuals to reduce the risk of malevolent activity.",
+          "gcp_implementation": "Implement separate roles for KMS key management and data access. Use IAM Deny policies to enforce SoD. Separate project admin from data access roles.",
+          "gcp_services": ["cloud-iam", "cloud-kms"],
+          "attack_mitigations": ["T1078", "T1548", "T1485"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-6": {
+          "name": "Least Privilege",
+          "description": "Employ the principle of least privilege.",
+          "gcp_implementation": "Use predefined roles instead of primitive roles. Create custom roles with minimal permissions. Audit IAM bindings with IAM Recommender.",
+          "gcp_services": ["cloud-iam", "compute-engine", "gke", "cloud-storage"],
+          "attack_mitigations": ["T1078", "T1548", "T1098"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-7": {
+          "name": "Unsuccessful Logon Attempts",
+          "description": "Enforce a limit on consecutive invalid logon attempts.",
+          "gcp_implementation": "Configure Cloud Identity login challenges. Enable Account Lockout policies. Monitor failed auth events in Cloud Audit Logs.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1110"],
+          "csf_function": "PROTECT",
+          "priority": "P2"
+        },
+        "AC-17": {
+          "name": "Remote Access",
+          "description": "Authorize and monitor remote access to the system.",
+          "gcp_implementation": "Use IAP (Identity-Aware Proxy) for SSH/RDP. Enforce OS Login with 2FA. Disable direct external IPs on GCE instances.",
+          "gcp_services": ["compute-engine", "vpc"],
+          "attack_mitigations": ["T1021", "T1219", "T1078"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AC-18": {
+          "name": "Wireless Access",
+          "description": "Authorize, monitor, and control wireless access to the system.",
+          "gcp_implementation": "Enforce HTTPS-only connections. Use managed SSL certificates. Implement Cloud Armor for edge protection.",
+          "gcp_services": ["vpc", "compute-engine"],
+          "attack_mitigations": ["T1040", "T1557"],
+          "csf_function": "PROTECT",
+          "priority": "P2"
+        }
+      }
+    },
+    "AU": {
+      "name": "Audit and Accountability",
+      "controls": {
+        "AU-1": {
+          "name": "Policy and Procedures",
+          "description": "Develop audit and accountability policy and procedures.",
+          "gcp_implementation": "Define logging standards. Require Data Access audit logs for all production services.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1562", "T1070"],
+          "csf_function": "GOVERN",
+          "priority": "P1"
+        },
+        "AU-2": {
+          "name": "Event Logging",
+          "description": "Identify the types of events that the system is capable of logging.",
+          "gcp_implementation": "Enable Admin Activity, System Event, Data Access, and Policy Denied audit logs for all GCP services.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1562.008", "T1070"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        },
+        "AU-3": {
+          "name": "Content of Audit Records",
+          "description": "Ensure audit records contain required information.",
+          "gcp_implementation": "Cloud Audit Logs automatically include: timestamp, principal, resource, request, response, caller IP.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1562", "T1070"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        },
+        "AU-6": {
+          "name": "Audit Record Review, Analysis, and Reporting",
+          "description": "Review and analyze system audit records.",
+          "gcp_implementation": "Use Security Command Center for centralized findings. Create Log-Based Alerts. Export to BigQuery for SIEM analysis.",
+          "gcp_services": ["cloud-logging", "bigquery"],
+          "attack_mitigations": ["T1562", "T1580", "T1078"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        },
+        "AU-9": {
+          "name": "Protection of Audit Information",
+          "description": "Protect audit information and tools from unauthorized access, modification, and deletion.",
+          "gcp_implementation": "Use org-level log sinks to GCS with retention lock. Restrict logging.configWriter role. Enable CMEK for log storage.",
+          "gcp_services": ["cloud-logging", "cloud-storage"],
+          "attack_mitigations": ["T1562.008", "T1070", "T1485"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "AU-11": {
+          "name": "Audit Record Retention",
+          "description": "Retain audit records for a defined period.",
+          "gcp_implementation": "Set log bucket retention to minimum 400 days for compliance. Use GCS lifecycle policies for long-term archive. Enable bucket lock.",
+          "gcp_services": ["cloud-logging", "cloud-storage"],
+          "attack_mitigations": ["T1070"],
+          "csf_function": "PROTECT",
+          "priority": "P2"
+        },
+        "AU-12": {
+          "name": "Audit Record Generation",
+          "description": "Provide audit record generation capability for defined events.",
+          "gcp_implementation": "Enable Data Access logs for Cloud Storage, BigQuery, KMS. Enable VPC Flow Logs. Enable GKE audit logging.",
+          "gcp_services": ["cloud-logging", "cloud-storage", "bigquery", "cloud-kms", "vpc", "gke"],
+          "attack_mitigations": ["T1562", "T1078", "T1530"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        }
+      }
+    },
+    "CM": {
+      "name": "Configuration Management",
+      "controls": {
+        "CM-2": {
+          "name": "Baseline Configuration",
+          "description": "Develop and maintain baseline configurations for information systems.",
+          "gcp_implementation": "Use Terraform or Config Connector for IaC. Define baseline GCP resource configurations. Use Organization Policies as guardrails.",
+          "gcp_services": ["compute-engine", "gke", "vpc"],
+          "attack_mitigations": ["T1190", "T1562"],
+          "csf_function": "IDENTIFY",
+          "priority": "P1"
+        },
+        "CM-6": {
+          "name": "Configuration Settings",
+          "description": "Establish and document configuration settings.",
+          "gcp_implementation": "Use Security Health Analytics findings to detect misconfigurations. Enable CIS benchmark scanning in SCC. Use policy-as-code.",
+          "gcp_services": ["compute-engine", "cloud-storage", "gke"],
+          "attack_mitigations": ["T1190", "T1530", "T1078"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "CM-7": {
+          "name": "Least Functionality",
+          "description": "Configure the system to provide only essential capabilities.",
+          "gcp_implementation": "Disable unused APIs. Remove default service accounts. Use GKE Autopilot. Enforce OS login. Disable serial console.",
+          "gcp_services": ["compute-engine", "gke", "cloud-iam"],
+          "attack_mitigations": ["T1190", "T1059", "T1548"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "CM-8": {
+          "name": "System Component Inventory",
+          "description": "Develop and document an inventory of system components.",
+          "gcp_implementation": "Use Cloud Asset Inventory for real-time resource tracking. Export to BigQuery for analysis. Tag resources for classification.",
+          "gcp_services": ["compute-engine", "cloud-storage", "gke"],
+          "attack_mitigations": ["T1580", "T1613"],
+          "csf_function": "IDENTIFY",
+          "priority": "P1"
+        }
+      }
+    },
+    "IA": {
+      "name": "Identification and Authentication",
+      "controls": {
+        "IA-2": {
+          "name": "Identification and Authentication (Organizational Users)",
+          "description": "Uniquely identify and authenticate organizational users.",
+          "gcp_implementation": "Enforce Cloud Identity or Workspace accounts. Require MFA for all users. Disable personal Gmail accounts via Org Policy.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1098", "T1528"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "IA-3": {
+          "name": "Device Identification and Authentication",
+          "description": "Uniquely identify and authenticate devices.",
+          "gcp_implementation": "Use Workload Identity for GKE pods. Use attached service accounts for GCE VMs. Implement BeyondCorp for device-level access.",
+          "gcp_services": ["cloud-iam", "compute-engine", "gke"],
+          "attack_mitigations": ["T1078", "T1552"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "IA-4": {
+          "name": "Identifier Management",
+          "description": "Manage information system identifiers.",
+          "gcp_implementation": "Use Cloud Identity for centralized identity management. Implement service account naming conventions. Regular review and cleanup.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1136"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "IA-5": {
+          "name": "Authenticator Management",
+          "description": "Manage information system authenticators.",
+          "gcp_implementation": "Rotate service account keys regularly (or use Workload Identity instead). Store credentials in Secret Manager. Enable key expiration policies.",
+          "gcp_services": ["cloud-iam", "secret-manager"],
+          "attack_mitigations": ["T1552", "T1555", "T1528"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "IA-8": {
+          "name": "Identification and Authentication (Non-Organizational Users)",
+          "description": "Uniquely identify and authenticate non-organizational users.",
+          "gcp_implementation": "Use Identity Platform (Firebase Auth) for external users. Implement OIDC federation. Use IAP for external access control.",
+          "gcp_services": ["cloud-iam"],
+          "attack_mitigations": ["T1078", "T1528"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        }
+      }
+    },
+    "IR": {
+      "name": "Incident Response",
+      "controls": {
+        "IR-4": {
+          "name": "Incident Handling",
+          "description": "Implement an incident handling capability.",
+          "gcp_implementation": "Enable Security Command Center for automated findings. Configure alert notifications. Define runbooks for GCP-specific incidents.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1562", "T1070", "T1485"],
+          "csf_function": "RESPOND",
+          "priority": "P1"
+        },
+        "IR-5": {
+          "name": "Incident Monitoring",
+          "description": "Track and document information system security incidents.",
+          "gcp_implementation": "Use Chronicle SIEM for advanced threat detection. Configure Security Command Center notifications. Implement Cloud Monitoring alert policies.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1078", "T1530", "T1580"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        }
+      }
+    },
+    "RA": {
+      "name": "Risk Assessment",
+      "controls": {
+        "RA-3": {
+          "name": "Risk Assessment",
+          "description": "Conduct risk assessments and document results.",
+          "gcp_implementation": "Use Security Command Center risk scores. Enable SCC Premium for CTEM capabilities. Perform regular IAM reviews.",
+          "gcp_services": ["cloud-iam", "compute-engine", "cloud-storage"],
+          "attack_mitigations": ["T1190", "T1078", "T1580"],
+          "csf_function": "IDENTIFY",
+          "priority": "P1"
+        },
+        "RA-5": {
+          "name": "Vulnerability Monitoring and Scanning",
+          "description": "Monitor and scan for vulnerabilities in the information system.",
+          "gcp_implementation": "Enable Container scanning in Artifact Registry. Use OS Config Vulnerability Reporting. Enable GKE node auto-upgrade.",
+          "gcp_services": ["artifact-registry", "compute-engine", "gke"],
+          "attack_mitigations": ["T1190", "T1611", "T1525"],
+          "csf_function": "IDENTIFY",
+          "priority": "P1"
+        }
+      }
+    },
+    "SC": {
+      "name": "System and Communications Protection",
+      "controls": {
+        "SC-5": {
+          "name": "Denial of Service Protection",
+          "description": "Protect against or limit effects of denial of service attacks.",
+          "gcp_implementation": "Enable Cloud Armor with DDoS protection. Configure rate limiting policies. Use Global Load Balancer with anycast.",
+          "gcp_services": ["vpc", "compute-engine"],
+          "attack_mitigations": ["T1498", "T1499"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-7": {
+          "name": "Boundary Protection",
+          "description": "Monitor and control communications at external boundaries.",
+          "gcp_implementation": "Implement VPC firewall rules. Use Private Google Access. Enable Cloud NAT for egress control. Deploy Cloud Armor at edge.",
+          "gcp_services": ["vpc", "compute-engine"],
+          "attack_mitigations": ["T1048", "T1090", "T1219", "T1571"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-8": {
+          "name": "Transmission Confidentiality and Integrity",
+          "description": "Implement cryptographic mechanisms to protect transmission.",
+          "gcp_implementation": "Enforce TLS 1.2+ on all load balancers. Enable Application-Layer Transport Security (ALTS). Use VPN or Interconnect for hybrid connectivity.",
+          "gcp_services": ["vpc", "compute-engine"],
+          "attack_mitigations": ["T1040", "T1557"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-12": {
+          "name": "Cryptographic Key Establishment and Management",
+          "description": "Establish and manage cryptographic keys.",
+          "gcp_implementation": "Use Cloud KMS for centralized key management. Implement 90-day key rotation. Use HSM-backed keys for highest sensitivity. Enable Key Access Justifications.",
+          "gcp_services": ["cloud-kms"],
+          "attack_mitigations": ["T1552", "T1600", "T1485"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-13": {
+          "name": "Cryptographic Protection",
+          "description": "Implement specified cryptographic uses.",
+          "gcp_implementation": "Enable CMEK for GCS, BigQuery, GKE, Cloud SQL. Use Confidential VMs for sensitive workloads. Enable Cloud EKM for HYOK.",
+          "gcp_services": ["cloud-kms", "cloud-storage", "bigquery", "cloud-sql", "compute-engine"],
+          "attack_mitigations": ["T1530", "T1552"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-28": {
+          "name": "Protection of Information at Rest",
+          "description": "Protect the confidentiality and integrity of information at rest.",
+          "gcp_implementation": "GCP encrypts all data at rest by default. Add CMEK for additional control. Use Cloud DLP to identify and protect sensitive data.",
+          "gcp_services": ["cloud-storage", "bigquery", "cloud-sql", "cloud-kms"],
+          "attack_mitigations": ["T1530", "T1565"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SC-45": {
+          "name": "System Time Synchronization",
+          "description": "Synchronize system clocks.",
+          "gcp_implementation": "GCP VMs use Google's NTP servers by default. Verify NTP configuration for on-premises hybrid systems.",
+          "gcp_services": ["compute-engine"],
+          "attack_mitigations": ["T1070"],
+          "csf_function": "PROTECT",
+          "priority": "P3"
+        }
+      }
+    },
+    "SI": {
+      "name": "System and Information Integrity",
+      "controls": {
+        "SI-2": {
+          "name": "Flaw Remediation",
+          "description": "Identify, report, and correct information system flaws.",
+          "gcp_implementation": "Enable GKE node auto-upgrade. Use OS Config for patch management. Monitor Artifact Registry vulnerability findings. Set up Vulnerability Reporting.",
+          "gcp_services": ["compute-engine", "gke", "artifact-registry"],
+          "attack_mitigations": ["T1190", "T1611"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SI-3": {
+          "name": "Malicious Code Protection",
+          "description": "Implement malicious code protection.",
+          "gcp_implementation": "Enable Container Threat Detection in SCC. Use ClamAV or third-party antivirus on GCE. Enable Event Threat Detection.",
+          "gcp_services": ["compute-engine", "gke"],
+          "attack_mitigations": ["T1525", "T1059", "T1496"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        },
+        "SI-4": {
+          "name": "System Monitoring",
+          "description": "Monitor the information system to detect attacks and indicators of potential attacks.",
+          "gcp_implementation": "Enable Security Command Center. Configure Event Threat Detection. Use Cloud IDS for network monitoring. Enable Chronicle for SIEM.",
+          "gcp_services": ["cloud-logging", "vpc", "compute-engine"],
+          "attack_mitigations": ["T1078", "T1580", "T1190", "T1496"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        },
+        "SI-5": {
+          "name": "Security Alerts, Advisories, and Directives",
+          "description": "Receive security alerts and act on them.",
+          "gcp_implementation": "Subscribe to Google Cloud Security Bulletins. Enable SCC email notifications. Monitor GCP Status page for incidents.",
+          "gcp_services": ["cloud-logging"],
+          "attack_mitigations": ["T1190"],
+          "csf_function": "DETECT",
+          "priority": "P2"
+        },
+        "SI-7": {
+          "name": "Software, Firmware, and Information Integrity",
+          "description": "Employ integrity verification tools.",
+          "gcp_implementation": "Enable Shielded VMs with Secure Boot. Use Binary Authorization for container integrity. Enable SLSA provenance in Cloud Build.",
+          "gcp_services": ["compute-engine", "gke", "artifact-registry"],
+          "attack_mitigations": ["T1525", "T1195"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        },
+        "SI-10": {
+          "name": "Information Input Validation",
+          "description": "Check for correct syntax and validity of inputs.",
+          "gcp_implementation": "Use Cloud Armor WAF rules for input validation. Implement API Gateway with request validation. Enable DLP for sensitive data scanning.",
+          "gcp_services": ["vpc", "compute-engine", "cloud-run"],
+          "attack_mitigations": ["T1190"],
+          "csf_function": "PROTECT",
+          "priority": "P1"
+        }
+      }
+    },
+    "CA": {
+      "name": "Assessment, Authorization, and Monitoring",
+      "controls": {
+        "CA-7": {
+          "name": "Continuous Monitoring",
+          "description": "Develop and implement a continuous monitoring strategy.",
+          "gcp_implementation": "Enable Security Command Center continuous monitoring. Configure Cloud Monitoring alert policies. Use Forseti Security for policy compliance.",
+          "gcp_services": ["cloud-logging", "cloud-iam", "compute-engine"],
+          "attack_mitigations": ["T1078", "T1580", "T1562"],
+          "csf_function": "DETECT",
+          "priority": "P1"
+        }
+      }
+    },
+    "MP": {
+      "name": "Media Protection",
+      "controls": {
+        "MP-2": {
+          "name": "Media Access",
+          "description": "Restrict access to digital media.",
+          "gcp_implementation": "Use GCS ACLs and IAM. Implement VPC Service Controls for data perimeters. Use Cloud DLP for data classification.",
+          "gcp_services": ["cloud-storage", "bigquery"],
+          "attack_mitigations": ["T1530", "T1537"],
+          "csf_function": "PROTECT",
+          "priority": "P2"
+        }
+      }
+    },
+    "CP": {
+      "name": "Contingency Planning",
+      "controls": {
+        "CP-9": {
+          "name": "System Backup",
+          "description": "Conduct backups of system-level information.",
+          "gcp_implementation": "Enable automated backups for Cloud SQL. Configure GCS versioning and cross-region replication. Enable GKE backup. Create GCE instance snapshots.",
+          "gcp_services": ["cloud-sql", "cloud-storage", "gke", "compute-engine"],
+          "attack_mitigations": ["T1485", "T1490"],
+          "csf_function": "RECOVER",
+          "priority": "P1"
+        },
+        "CP-10": {
+          "name": "System Recovery and Reconstitution",
+          "description": "Provide for recovery and reconstitution following disruption.",
+          "gcp_implementation": "Implement multi-region deployments. Test restoration procedures. Use Cloud Spanner for global database with automatic failover.",
+          "gcp_services": ["compute-engine", "cloud-sql", "gke"],
+          "attack_mitigations": ["T1485", "T1490"],
+          "csf_function": "RECOVER",
+          "priority": "P1"
+        }
+      }
+    },
+    "SA": {
+      "name": "System and Services Acquisition",
+      "controls": {
+        "SA-15": {
+          "name": "Development Process, Standards, and Tools",
+          "description": "Require the developer to follow documented security design principles.",
+          "gcp_implementation": "Use Cloud Build with security scanning stages. Implement SLSA levels. Use Artifact Registry with vulnerability scanning.",
+          "gcp_services": ["artifact-registry", "gke", "cloud-run"],
+          "attack_mitigations": ["T1195", "T1525"],
+          "csf_function": "PROTECT",
+          "priority": "P2"
+        }
+      }
+    }
+  },
+  "gcp_service_control_mappings": {
+    "compute-engine": ["AC-3", "AC-6", "AC-17", "AU-12", "CM-2", "CM-6", "CM-7", "IA-3", "SC-5", "SC-7", "SC-8", "SI-2", "SI-3", "SI-4", "SI-7", "CP-9", "CP-10"],
+    "cloud-storage": ["AC-3", "AC-4", "AU-9", "AU-11", "AU-12", "MP-2", "SC-13", "SC-28", "SI-4", "CP-9"],
+    "cloud-iam": ["AC-1", "AC-2", "AC-3", "AC-5", "AC-6", "IA-2", "IA-3", "IA-4", "IA-5", "IA-8", "CA-7"],
+    "cloud-kms": ["AC-5", "SC-12", "SC-13", "SI-7"],
+    "gke": ["AC-3", "AC-6", "AU-12", "CM-2", "CM-7", "IA-3", "RA-5", "SC-7", "SI-2", "SI-3", "SI-7", "SA-15", "CP-9"],
+    "bigquery": ["AC-3", "AU-12", "MP-2", "SC-13", "SC-28"],
+    "cloud-sql": ["AC-3", "AU-12", "SC-13", "SC-28", "CP-9", "CP-10"],
+    "cloud-run": ["AC-3", "AC-6", "CM-7", "SC-7", "SI-10"],
+    "cloud-functions": ["AC-3", "AC-6", "CM-7", "SC-7"],
+    "vpc": ["AC-4", "SC-5", "SC-7", "SC-8", "SI-4"],
+    "secret-manager": ["IA-5", "SC-12"],
+    "artifact-registry": ["RA-5", "SA-15", "SI-7"],
+    "cloud-logging": ["AU-1", "AU-2", "AU-3", "AU-6", "AU-9", "AU-11", "AU-12", "IR-4", "IR-5", "CA-7"]
+  },
+  "nist_csf_2_categories": {
+    "GV.OC": "Organizational Context",
+    "GV.RM": "Risk Management Strategy",
+    "GV.RR": "Roles, Responsibilities, and Authorities",
+    "GV.PO": "Policy",
+    "GV.OV": "Oversight",
+    "GV.SC": "Cybersecurity Supply Chain Risk Management",
+    "ID.AM": "Asset Management",
+    "ID.RA": "Risk Assessment",
+    "ID.IM": "Improvement",
+    "PR.AA": "Identity Management, Authentication, and Access Control",
+    "PR.AT": "Awareness and Training",
+    "PR.DS": "Data Security",
+    "PR.PS": "Platform Security",
+    "PR.IR": "Technology Infrastructure Resilience",
+    "DE.CM": "Continuous Monitoring",
+    "DE.AE": "Adverse Event Analysis",
+    "RS.MA": "Incident Management",
+    "RS.AN": "Incident Analysis",
+    "RS.CO": "Incident Response Reporting and Communication",
+    "RS.MI": "Incident Mitigation",
+    "RC.RP": "Incident Recovery Plan Execution",
+    "RC.CO": "Incident Recovery Communication"
+  }
+}

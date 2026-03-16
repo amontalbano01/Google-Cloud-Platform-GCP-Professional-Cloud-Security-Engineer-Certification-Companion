@@ -1,0 +1,488 @@
+{
+  "services": {
+    "compute-engine": {
+      "name": "Compute Engine",
+      "description": "Virtual machine instances running on Google infrastructure",
+      "category": "compute",
+      "attack_surface": [
+        "VM instances accessible via SSH/RDP",
+        "Instance metadata endpoint (169.254.169.254)",
+        "Service account attached to instance",
+        "OS-level vulnerabilities",
+        "Startup/shutdown scripts",
+        "Persistent disk data",
+        "Serial console access",
+        "External IP exposure"
+      ],
+      "data_flows": ["internet", "vpc", "gcs", "cloud-sql", "bigquery"],
+      "default_ports": [22, 80, 443, 3389],
+      "iam_roles": [
+        "roles/compute.admin",
+        "roles/compute.instanceAdmin",
+        "roles/compute.osLogin",
+        "roles/compute.osAdminLogin",
+        "roles/iam.serviceAccountUser"
+      ],
+      "security_controls": [
+        "OS Login",
+        "VPC Service Controls",
+        "Shielded VMs",
+        "Confidential VMs",
+        "Firewall Rules",
+        "Cloud Armor"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001"],
+      "threat_actors": ["external-attacker", "malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1190", "T1078", "T1552.001", "T1530", "T1580",
+        "T1059", "T1021.004", "T1098", "T1562.001", "T1496",
+        "T1565", "T1048", "T1537", "T1619"
+      ]
+    },
+    "cloud-storage": {
+      "name": "Cloud Storage",
+      "description": "Object storage for unstructured data",
+      "category": "storage",
+      "attack_surface": [
+        "Publicly accessible buckets",
+        "Misconfigured bucket ACLs",
+        "Signed URLs",
+        "HMAC keys",
+        "Service account credentials",
+        "Bucket versioning bypass",
+        "Cross-project data exfiltration"
+      ],
+      "data_flows": ["internet", "compute-engine", "bigquery", "cloud-functions", "cloud-run"],
+      "iam_roles": [
+        "roles/storage.admin",
+        "roles/storage.objectAdmin",
+        "roles/storage.objectViewer",
+        "roles/storage.legacyBucketOwner"
+      ],
+      "security_controls": [
+        "Uniform Bucket-Level Access",
+        "VPC Service Controls",
+        "Object Versioning",
+        "Retention Policies",
+        "CMEK",
+        "Bucket Lock"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "GDPR", "SOC2"],
+      "threat_actors": ["external-attacker", "malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1530", "T1537", "T1619", "T1078", "T1552.001",
+        "T1565.001", "T1485", "T1490", "T1580"
+      ]
+    },
+    "cloud-iam": {
+      "name": "Cloud IAM",
+      "description": "Identity and Access Management for GCP resources",
+      "category": "identity",
+      "attack_surface": [
+        "Overly permissive IAM bindings",
+        "Service account key files",
+        "Workload Identity federation misconfig",
+        "Privilege escalation paths",
+        "Cross-project role bindings",
+        "Org-level policy bypass",
+        "AllUsers/allAuthenticatedUsers grants"
+      ],
+      "data_flows": ["all-gcp-services"],
+      "iam_roles": [
+        "roles/iam.admin",
+        "roles/iam.roleAdmin",
+        "roles/iam.serviceAccountAdmin",
+        "roles/resourcemanager.organizationAdmin",
+        "roles/owner"
+      ],
+      "security_controls": [
+        "IAM Deny Policies",
+        "Org Policy Constraints",
+        "Service Account Best Practices",
+        "Workforce Identity Federation",
+        "Privileged Access Management",
+        "2FA/MFA enforcement"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001", "NIST"],
+      "threat_actors": ["malicious-insider", "compromised-account", "external-attacker"],
+      "mitre_techniques": [
+        "T1078", "T1098", "T1098.001", "T1552.001", "T1528",
+        "T1548", "T1580", "T1087.004", "T1136.003"
+      ]
+    },
+    "cloud-kms": {
+      "name": "Cloud KMS",
+      "description": "Managed cryptographic key service",
+      "category": "security",
+      "attack_surface": [
+        "Key ring access permissions",
+        "Crypto key version exposure",
+        "Key rotation policy bypass",
+        "HSM key import vulnerabilities",
+        "Key destruction/disable",
+        "Audit log tampering"
+      ],
+      "data_flows": ["compute-engine", "cloud-storage", "bigquery", "cloud-sql"],
+      "iam_roles": [
+        "roles/cloudkms.admin",
+        "roles/cloudkms.cryptoKeyEncrypterDecrypter",
+        "roles/cloudkms.cryptoKeyEncrypter",
+        "roles/cloudkms.cryptoKeyDecrypter"
+      ],
+      "security_controls": [
+        "Key Rotation",
+        "HSM-backed Keys",
+        "Audit Logging",
+        "VPC Service Controls",
+        "Separation of Duties",
+        "Key Access Justifications"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "FedRAMP", "SOC2"],
+      "threat_actors": ["malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1552.001", "T1485", "T1490", "T1578", "T1098",
+        "T1562.008", "T1600"
+      ]
+    },
+    "gke": {
+      "name": "Google Kubernetes Engine",
+      "description": "Managed Kubernetes container orchestration",
+      "category": "containers",
+      "attack_surface": [
+        "Kubernetes API server exposure",
+        "Container escape vulnerabilities",
+        "Privileged container misconfig",
+        "RBAC misconfiguration",
+        "Etcd data exposure",
+        "Node metadata access",
+        "Supply chain attacks (images)",
+        "Network policy gaps",
+        "Secrets in environment variables"
+      ],
+      "data_flows": ["internet", "cloud-storage", "cloud-sql", "artifact-registry"],
+      "iam_roles": [
+        "roles/container.admin",
+        "roles/container.clusterAdmin",
+        "roles/container.developer",
+        "roles/container.nodeServiceAccount"
+      ],
+      "security_controls": [
+        "Binary Authorization",
+        "Workload Identity",
+        "Private Cluster",
+        "Network Policies",
+        "Pod Security Standards",
+        "GKE Sandbox (gVisor)",
+        "Autopilot Mode",
+        "Node Auto-Upgrade"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001"],
+      "threat_actors": ["external-attacker", "malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1610", "T1611", "T1613", "T1078", "T1552.007",
+        "T1190", "T1098", "T1562.001", "T1525", "T1580",
+        "T1609", "T1619"
+      ]
+    },
+    "bigquery": {
+      "name": "BigQuery",
+      "description": "Serverless, multi-cloud data warehouse",
+      "category": "analytics",
+      "attack_surface": [
+        "Dataset access controls",
+        "Data exfiltration via queries",
+        "Column/row level security bypass",
+        "Cross-project dataset access",
+        "Authorized views misconfiguration",
+        "Billing exploitation via large queries",
+        "PII data exposure"
+      ],
+      "data_flows": ["cloud-storage", "compute-engine", "cloud-functions", "data-studio"],
+      "iam_roles": [
+        "roles/bigquery.admin",
+        "roles/bigquery.dataOwner",
+        "roles/bigquery.dataEditor",
+        "roles/bigquery.dataViewer",
+        "roles/bigquery.jobUser"
+      ],
+      "security_controls": [
+        "Column-Level Security",
+        "Row-Level Security",
+        "VPC Service Controls",
+        "CMEK",
+        "Authorized Views",
+        "Data Masking",
+        "BigQuery Omni"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "GDPR", "SOC2"],
+      "threat_actors": ["malicious-insider", "compromised-account", "external-attacker"],
+      "mitre_techniques": [
+        "T1530", "T1537", "T1619", "T1078", "T1552.001",
+        "T1580", "T1485"
+      ]
+    },
+    "cloud-sql": {
+      "name": "Cloud SQL",
+      "description": "Fully managed relational database service (MySQL, PostgreSQL, SQL Server)",
+      "category": "database",
+      "attack_surface": [
+        "Public IP access",
+        "Weak database credentials",
+        "SSL/TLS misconfiguration",
+        "SQL injection via application",
+        "Backup data exposure",
+        "Unauthorized cross-project access",
+        "Database user privilege escalation"
+      ],
+      "data_flows": ["compute-engine", "cloud-run", "cloud-functions", "gke"],
+      "iam_roles": [
+        "roles/cloudsql.admin",
+        "roles/cloudsql.editor",
+        "roles/cloudsql.viewer",
+        "roles/cloudsql.client"
+      ],
+      "security_controls": [
+        "Private IP Only",
+        "Cloud SQL Auth Proxy",
+        "SSL/TLS Enforcement",
+        "IAM Database Authentication",
+        "Automated Backups",
+        "CMEK",
+        "Audit Logging"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "GDPR", "SOC2"],
+      "threat_actors": ["external-attacker", "malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1190", "T1078", "T1552.001", "T1530", "T1485",
+        "T1537", "T1580"
+      ]
+    },
+    "cloud-run": {
+      "name": "Cloud Run",
+      "description": "Fully managed serverless container platform",
+      "category": "compute",
+      "attack_surface": [
+        "Publicly accessible services",
+        "Environment variable secrets",
+        "Container image vulnerabilities",
+        "Service-to-service auth bypass",
+        "Workload identity misconfiguration",
+        "Egress to malicious endpoints",
+        "Side-channel attacks"
+      ],
+      "data_flows": ["internet", "cloud-storage", "cloud-sql", "pubsub"],
+      "iam_roles": [
+        "roles/run.admin",
+        "roles/run.developer",
+        "roles/run.invoker"
+      ],
+      "security_controls": [
+        "VPC Connector",
+        "IAM Invoker",
+        "Binary Authorization",
+        "Secret Manager Integration",
+        "Ingress Controls",
+        "CMEK"
+      ],
+      "compliance_requirements": ["SOC2", "PCI-DSS", "ISO27001"],
+      "threat_actors": ["external-attacker", "compromised-account"],
+      "mitre_techniques": [
+        "T1610", "T1078", "T1552.007", "T1525", "T1190",
+        "T1537", "T1562.001"
+      ]
+    },
+    "cloud-functions": {
+      "name": "Cloud Functions",
+      "description": "Event-driven serverless functions",
+      "category": "compute",
+      "attack_surface": [
+        "HTTP trigger exposure",
+        "Event trigger injection",
+        "Environment variable secrets",
+        "Overly permissive service accounts",
+        "Dependency chain attacks",
+        "Cold start data leakage",
+        "Function code tampering"
+      ],
+      "data_flows": ["pubsub", "cloud-storage", "cloud-sql", "internet"],
+      "iam_roles": [
+        "roles/cloudfunctions.admin",
+        "roles/cloudfunctions.developer",
+        "roles/cloudfunctions.invoker"
+      ],
+      "security_controls": [
+        "IAM Invoker Restrictions",
+        "VPC Connector",
+        "Secret Manager",
+        "Ingress Settings",
+        "Minimum Permissions Service Account"
+      ],
+      "compliance_requirements": ["SOC2", "PCI-DSS"],
+      "threat_actors": ["external-attacker", "compromised-account"],
+      "mitre_techniques": [
+        "T1190", "T1078", "T1552.007", "T1525", "T1537",
+        "T1610", "T1546"
+      ]
+    },
+    "vpc": {
+      "name": "VPC / Networking",
+      "description": "Virtual Private Cloud networking infrastructure",
+      "category": "networking",
+      "attack_surface": [
+        "Overly permissive firewall rules (0.0.0.0/0)",
+        "Unencrypted traffic between services",
+        "VPC peering misconfigurations",
+        "Shared VPC access control gaps",
+        "Cloud NAT exposure",
+        "DNS hijacking/spoofing",
+        "BGP route injection (Cloud Interconnect)",
+        "Network intelligence gaps"
+      ],
+      "data_flows": ["compute-engine", "gke", "cloud-sql", "cloud-run"],
+      "iam_roles": [
+        "roles/compute.networkAdmin",
+        "roles/compute.securityAdmin",
+        "roles/compute.xpnAdmin"
+      ],
+      "security_controls": [
+        "Firewall Policies (Hierarchical)",
+        "VPC Service Controls",
+        "Cloud Armor",
+        "Private Google Access",
+        "Cloud IDS",
+        "Network Intelligence Center",
+        "Packet Mirroring"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001"],
+      "threat_actors": ["external-attacker", "malicious-insider"],
+      "mitre_techniques": [
+        "T1040", "T1557", "T1571", "T1580", "T1021",
+        "T1090", "T1219", "T1048"
+      ]
+    },
+    "secret-manager": {
+      "name": "Secret Manager",
+      "description": "Secure storage for API keys, passwords, certificates",
+      "category": "security",
+      "attack_surface": [
+        "Overly broad secret accessor permissions",
+        "Secret version enumeration",
+        "Audit log gaps",
+        "Cross-project secret access",
+        "Rotation failure exposure"
+      ],
+      "data_flows": ["compute-engine", "cloud-run", "cloud-functions", "gke"],
+      "iam_roles": [
+        "roles/secretmanager.admin",
+        "roles/secretmanager.secretAccessor",
+        "roles/secretmanager.secretVersionManager"
+      ],
+      "security_controls": [
+        "IAM Conditions on Secrets",
+        "Audit Logging",
+        "Automatic Rotation",
+        "CMEK",
+        "VPC Service Controls"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2"],
+      "threat_actors": ["malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1552.001", "T1555", "T1078", "T1580", "T1562.008"
+      ]
+    },
+    "artifact-registry": {
+      "name": "Artifact Registry",
+      "description": "Universal package manager and container registry",
+      "category": "devops",
+      "attack_surface": [
+        "Malicious image injection",
+        "Vulnerable base images",
+        "Unsigned or unverified images",
+        "Package dependency confusion",
+        "Public repository exposure",
+        "Build pipeline compromise"
+      ],
+      "data_flows": ["cloud-build", "gke", "cloud-run"],
+      "iam_roles": [
+        "roles/artifactregistry.admin",
+        "roles/artifactregistry.writer",
+        "roles/artifactregistry.reader"
+      ],
+      "security_controls": [
+        "Vulnerability Scanning",
+        "Binary Authorization",
+        "VPC Service Controls",
+        "CMEK",
+        "Access Control Policies",
+        "Immutable Tags"
+      ],
+      "compliance_requirements": ["SOC2", "PCI-DSS", "ISO27001"],
+      "threat_actors": ["external-attacker", "malicious-insider"],
+      "mitre_techniques": [
+        "T1525", "T1195.002", "T1078", "T1610", "T1562.001"
+      ]
+    },
+    "cloud-logging": {
+      "name": "Cloud Logging / Audit Logs",
+      "description": "Centralized logging and audit trail for GCP resources",
+      "category": "security",
+      "attack_surface": [
+        "Log sink misconfiguration",
+        "Audit log disabled for services",
+        "Log tampering or deletion",
+        "Excessive log retention costs",
+        "Log exfiltration via sinks",
+        "SIEM integration gaps"
+      ],
+      "data_flows": ["all-gcp-services", "cloud-storage", "bigquery", "pubsub"],
+      "iam_roles": [
+        "roles/logging.admin",
+        "roles/logging.viewer",
+        "roles/logging.configWriter"
+      ],
+      "security_controls": [
+        "Log Sinks to GCS/BigQuery",
+        "CMEK for Logs",
+        "Org-Level Log Sinks",
+        "Data Access Audit Logs",
+        "Alert Policies",
+        "Log-Based Metrics"
+      ],
+      "compliance_requirements": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001", "FedRAMP"],
+      "threat_actors": ["malicious-insider", "compromised-account"],
+      "mitre_techniques": [
+        "T1562.008", "T1070", "T1070.002", "T1530", "T1537"
+      ]
+    }
+  },
+  "threat_actors": {
+    "external-attacker": {
+      "name": "External Attacker",
+      "description": "Unauthenticated or low-privilege external threat actor",
+      "motivation": ["financial-gain", "data-theft", "disruption"],
+      "sophistication": "medium-high",
+      "typical_entry": ["public-endpoints", "phishing", "credential-stuffing"]
+    },
+    "malicious-insider": {
+      "name": "Malicious Insider",
+      "description": "Authenticated user or employee with malicious intent",
+      "motivation": ["financial-gain", "sabotage", "espionage"],
+      "sophistication": "high",
+      "typical_entry": ["privileged-access", "service-accounts", "iam-abuse"]
+    },
+    "compromised-account": {
+      "name": "Compromised Account",
+      "description": "Legitimate account credentials obtained by attacker",
+      "motivation": ["financial-gain", "data-theft", "lateral-movement"],
+      "sophistication": "medium",
+      "typical_entry": ["phishing", "credential-leak", "key-theft"]
+    },
+    "nation-state": {
+      "name": "Nation-State Actor",
+      "description": "Advanced persistent threat with state-level resources",
+      "motivation": ["espionage", "disruption", "intelligence-gathering"],
+      "sophistication": "very-high",
+      "typical_entry": ["supply-chain", "zero-day", "spear-phishing"]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Generated reports
+output/*.md
+output/*.json
+output/*.txt
+output/*.pdf
+output/*.xlsx
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Environment
+.env
+venv/

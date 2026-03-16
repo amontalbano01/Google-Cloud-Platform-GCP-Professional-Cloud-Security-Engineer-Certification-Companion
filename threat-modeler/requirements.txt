@@ -1,0 +1,15 @@
+# GCP Threat Modeler - Python Dependencies
+# No external dependencies required for core functionality.
+# All data is self-contained in config/ JSON files.
+# Python 3.10+ required.
+
+# Optional: for fetching live ATT&CK STIX data
+# requests>=2.31.0
+# stix2>=3.0.1
+# taxii2-client>=2.3.0
+
+# Optional: for enhanced Excel/CSV output
+# openpyxl>=3.1.2
+
+# Optional: for PDF report generation
+# weasyprint>=60.0
